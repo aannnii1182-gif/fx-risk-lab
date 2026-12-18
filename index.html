@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FX Risk Lab | FX Simulation</title>
+<style>
+:root{--bg:#f4f6f8;--ink:#152b39;--muted:#607383;--line:#dce4e9;--accent:#007e70;--dark:#102c39;--white:#fff}*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}header{background:var(--dark);color:white;padding:20px max(24px,calc((100% - 1240px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:21px;font-weight:750;letter-spacing:-.5px}.brand span{color:#62dbbf}header small{color:#d1e4e6}main{max-width:1240px;padding:32px 24px;margin:auto}h1{font-size:29px;margin:0 0 4px}h2{font-size:18px;margin:0 0 15px}p{margin:0;color:var(--muted)}.notice{color:#765118;background:#fff5df;border:1px solid #ebd9b5;padding:10px 14px;border-radius:8px;margin:20px 0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 22px}.card,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px}.card label{font-size:12px;font-weight:650;color:var(--muted);display:block}.card strong{display:block;font-size:29px;font-variant-numeric:tabular-nums}.card small{color:var(--muted)}.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-size:13px;font-weight:650}select,input{display:block;width:100%;padding:10px 12px;border:1px solid #b9c9d1;border-radius:7px;background:white;color:var(--ink);font:inherit;margin-top:5px}button{background:var(--accent);color:white;border:0;border-radius:7px;padding:12px 16px;font:inherit;font-weight:650;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;margin-top:16px}.secondary{background:white;color:var(--accent);border:1px solid var(--accent)}.status{padding:11px 13px;border-radius:7px;background:#e8f6f0;color:#166345;margin:16px 0 0;overflow-wrap:anywhere}.bad{background:#fce9e8;color:#b12c2c}.riskline{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.riskline:last-child{border:0}.riskline b{font-variant-numeric:tabular-nums}.bar{height:9px;background:#dce7e5;border-radius:8px;overflow:hidden;margin:11px 0}.bar i{display:block;background:var(--accent);height:100%}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}td,th{padding:11px 8px;border-bottom:1px solid var(--line)}td{font-size:13px}td:last-child{font-weight:650;color:var(--accent)}.muted{font-size:13px;color:var(--muted)}footer{padding:19px 0}.empty{color:var(--muted);text-align:center;padding:24px}.tag{display:inline-block;background:#e0f5ee;color:#007264;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:650}@media(max-width:750px){main{padding:20px 14px}.cards,.layout{grid-template-columns:1fr}.cards{gap:9px}header{padding:15px}header small{font-size:11px}.card strong{font-size:24px}}</style>
+</head>
+<body>
+<header><div class="brand">FX<span> Risk</span> Lab</div><small>MARKET RISK & SIMULATED EXECUTION</small></header>
+<main>
+<h1>FX dealing dashboard</h1><p>Request a quote, assess currency exposure and record a simulated trade.</p>
+<div class="notice">Educational simulation • Fixed illustrative rates and volatility. No live market feed, real orders or real money.</div>
+<section class="cards">
+<div class="card"><label>Indicative market mid</label><strong id="mid">—</strong><small id="pairText">CNY per unit of base currency</small></div>
+<div class="card"><label>One-day standalone VaR</label><strong id="var">—</strong><small id="varLabel">CNY · Normal approximation</small></div>
+<div class="card"><label>Executed gross notional</label><strong id="util">¥0</strong><small>Portfolio gross limit: ¥1,000,000</small></div>
+</section>
+<div class="layout">
+<section class="panel">
+<h2>Trade ticket</h2>
+<form id="ticket">
+<div class="fields">
+<label>Currency pair<select id="pair"><option>USD/CNY</option><option>EUR/CNY</option><option>BRL/CNY</option></select></label>
+<label>Side<select id="side"><option value="BUY">Buy base currency</option><option value="SELL">Sell base currency</option></select></label>
+<label>Base currency amount<input id="amount" type="number" min="1" max="10000000" step="1" value="10000" required></label>
+<label>VaR confidence<select id="confidence"><option value="0.95">95%</option><option value="0.99" selected>99%</option></select></label>
+</div>
+<div class="actions"><button id="quoteBtn" type="submit">Request quote</button><button type="button" id="execute" disabled>Execute simulation</button></div>
+</form>
+<div id="message" class="status" role="status">Request a quote to start.</div>
+</section>
+<section class="panel">
+<h2>Pre-trade risk</h2>
+<div class="riskline"><span>Indicative bid / ask</span><b id="bidask">—</b></div>
+<div class="riskline"><span>Quoted notional (CNY)</span><b id="notional">—</b></div>
+<div class="riskline"><span>Daily volatility assumption</span><b id="vol">—</b></div>
+<div class="riskline"><span>Potential one-day loss (VaR)</span><b id="risk">—</b></div>
+<div class="riskline"><span>Remaining gross limit</span><b id="remaining">—</b></div>
+<div class="bar"><i id="fill" style="width:0%"></i></div>
+<p class="muted">VaR = absolute CNY notional × daily volatility × normal quantile. This prototype does not fit a GARCH model or allow netting.</p>
+</section>
+</div>
+<section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Simulated trade blotter</h2><button class="secondary" id="reset" type="button">Reset session</button></div>
+<div class="table-scroll"><table><thead><tr><th>Trade ID</th><th>Pair</th><th>Side</th><th>Amount</th><th>Rate</th><th>CNY notional</th><th>Time</th><th>Status</th></tr></thead><tbody id="trades"></tbody></table></div>
+<p class="empty" id="empty">No executed trades yet.</p>
+</section>
+<footer><p class="muted">Independent educational portfolio project • All rates, transactions and risk assumptions are illustrative. Session data clears on reload. No affiliation with any bank.</p></footer>
+</main>
+<script>
+const markets={"USD/CNY":{mid:7.2,spread:.004,vol:.0017},"EUR/CNY":{mid:7.85,spread:.006,vol:.0044},"BRL/CNY":{mid:1.35,spread:.008,vol:.0076}};
+const LIMIT=1000000, QUOTE_TTL=30_000;
+function calc(pair,side,amount,confidence){
+ const m=markets[pair]; if(!m||!["BUY","SELL"].includes(side)||!Number.isInteger(amount)||amount<1||amount>10000000||![.95,.99].includes(confidence))throw Error("Invalid trade input.");
+ const bid=Number((m.mid-m.spread/2).toFixed(4)),ask=Number((m.mid+m.spread/2).toFixed(4)),rate=side==="BUY"?ask:bid;
+ const notional=Math.round(amount*rate*100)/100;
+ const valueAtRisk=notional*m.vol*(confidence===.95?1.644853626951:2.326347874041);
+ return {pair,side,amount,confidence,mid:m.mid,bid,ask,rate,notional,vol:m.vol,var:valueAtRisk};
+}
+function withinLimit(used,notional){return Math.round(used*100)+Math.round(notional*100)<=LIMIT*100}
+const $=id=>document.getElementById(id), fmt=n=>new Intl.NumberFormat("en-CN",{style:"currency",currency:"CNY",minimumFractionDigits:2}).format(n);
+let quote=null,trades=[],sequence=0;
+function used(){return trades.reduce((sum,t)=>sum+t.notional,0)}
+function show(msg,bad=false){$("message").textContent=msg;$("message").classList.toggle("bad",bad)}
+function current(){return calc($("pair").value,$("side").value,Number($("amount").value),Number($("confidence").value))}
+function refresh(){
+ const q=current(),sum=used();$("mid").textContent=q.mid.toFixed(4);$("pairText").textContent=q.pair+" · CNY per base unit";$("var").textContent=fmt(q.var);$("varLabel").textContent="CNY · "+Math.round(q.confidence*100)+"% confidence";$("util").textContent=fmt(sum);
+ $("bidask").textContent=q.bid.toFixed(4)+" / "+q.ask.toFixed(4);$("notional").textContent=fmt(q.notional);$("vol").textContent=(q.vol*100).toFixed(2)+"%";$("risk").textContent=fmt(q.var);$("remaining").textContent=fmt(Math.max(0,LIMIT-sum));$("fill").style.width=Math.min(100,sum/LIMIT*100)+"%";
+}
+function draw(){
+ $("trades").replaceChildren();
+ for(const t of [...trades].reverse()){const tr=document.createElement("tr");for(const v of [t.id,t.pair,t.side,t.amount.toLocaleString(),t.rate.toFixed(4),fmt(t.notional),t.time,"EXECUTED"]){const td=document.createElement("td");td.textContent=v;tr.appendChild(td)}$("trades").appendChild(tr)}
+ $("empty").hidden=trades.length>0;
+}
+function invalidate(){quote=null;$("execute").disabled=true;try{refresh();show("Request a quote to start.")}catch(e){show(e.message,true)}}
+$("ticket").addEventListener("input",invalidate);
+$("ticket").addEventListener("submit",e=>{e.preventDefault();try{const q=current();refresh();if(!withinLimit(used(),q.notional))throw Error("Risk check rejected: gross CNY notional would exceed the limit.");quote={...q,expires:Date.now()+QUOTE_TTL};$("execute").disabled=false;show("Quote approved at "+q.rate.toFixed(4)+" · valid for 30 seconds.")}catch(e){quote=null;$("execute").disabled=true;show(e.message,true)}});
+$("execute").addEventListener("click",()=>{if(!quote)return;if(Date.now()>=quote.expires){invalidate();show("Quote expired. Request a new quote.",true);return}if(!withinLimit(used(),quote.notional)){invalidate();show("Risk limit exceeded.",true);return}const t={...quote,id:"FX-"+String(++sequence).padStart(4,"0"),time:new Date().toLocaleTimeString()};quote=null;$("execute").disabled=true;trades.push(t);draw();refresh();show(t.id+" executed in simulation. Request a fresh quote for another trade.")});
+$("reset").addEventListener("click",()=>{trades=[];sequence=0;draw();invalidate()});
+setInterval(()=>{if(quote&&Date.now()>=quote.expires){invalidate();show("Quote expired. Request a new quote.",true)}},500);
+draw();refresh();
+</script>
+</body>
+</html>
