@@ -14,7 +14,7 @@ class Tests(unittest.TestCase):
         self.c.close()
         self.temp.cleanup()
     def quote(self, amount=10000):
-        return self.c.post("/api/quote",json={"pair":"USD/CNY","side":"BUY","amount":amount,"confidence":0.99})
+        return self.c.post("/api/quote",json={"pair":"USD/CNY","side":"BUY","amount":amount,"confidence":0.99,"data_mode":"demo"})
     def execute(self, quote_id):
         return self.c.post("/api/execute",json={"quote_id":quote_id})
     def test_home(self):
