@@ -1,95 +1,37 @@
-# FX Risk Lab
+# FX Risk Lab V3 — Market Data Upgrade
 
-![CI](../../actions/workflows/ci.yml/badge.svg)
+Educational FX trading and standalone risk simulation. No real trades, no bank affiliation. This incremental release retains Python/FastAPI and SQLite; Java migration is a later milestone.
 
-An interactive FX trading and risk management simulator
-designed to demonstrate banking technology workflows,
-market risk analytics and pre-trade risk controls.
-
-## Business Objective
-
-Simulate the foreign exchange trading lifecycle by
-integrating quotation, risk assessment, trade execution
-and transaction monitoring into one application.
-
-## Key Features
-
-- FX quotation and simulated buy/sell execution
-- One-day Value at Risk (VaR) at 95% and 99% confidence
-- Pre-trade exposure and gross notional limit checks
-- Quote expiration and duplicate execution prevention
-- Persistent transaction records using SQLite
-- Interactive dashboard and REST API documentation
-- Automated testing through GitHub Actions
-
-## Technology Stack
-
-| Component | Technology |
-|---|---|
-| Frontend | HTML, CSS, JavaScript |
-| Backend | Python, FastAPI |
-| Database | SQLite |
-| Risk Model | Parametric VaR |
-| Version Control | Git, GitHub |
-| Testing | Python unittest |
-| Continuous Integration | GitHub Actions |
-| Development Environment | GitHub Codespaces |
-
-## System Architecture
-
-```text
-Trading Dashboard
-       |
-   REST API
-       |
-FastAPI Backend
-       |
-Risk Validation & Execution
-       |
-SQLite Database
-```
-
-## Risk Methodology
-
-One-day VaR is calculated using the absolute CNY
-notional, assumed daily volatility and the normal
-distribution quantile.
-
-The application applies a simulated CNY 1,000,000
-gross notional limit.
-
-## Getting Started
-
+## Launch
+From the directory containing app.py:
 ```bash
 python -m pip install -r requirements.txt
 python -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
+Open the forwarded port 8000 in GitHub Codespaces, or http://localhost:8000 locally. Do not open index.html directly. API docs at /docs.
 
-Open the application on port 8000.
-Interactive API documentation is available at `/docs`.
+## Demo
+1. Select External reference data, choose USD/CNY, BUY, amount 10000.
+2. Request quote. The backend requests weekday reference-rate history from Frankfurter, derives the latest available rate and estimates volatility using the sample standard deviation of up to 60 consecutive weekday log returns. Source date and observation count appear in the UI.
+3. Execute simulation within 30 seconds. A record appears in the blotter.
+4. For offline testing, explicitly select Synthetic demo. Fixed illustrative assumptions are clearly labeled. Reference mode returns an error if the external source fails or history is insufficient/stale; it never silently substitutes demo numbers.
 
-## Automated Testing
+Reference source: https://frankfurter.dev/ — daily reference rates, not streaming executable prices. Quotes use a simulated spread (reference mode default 5 basis points full spread), not observed market bid/ask. Weekday filtering does not guarantee uninterrupted trading days. VaR is a simple normal approximation, not a GARCH fit or a portfolio risk model. Data cached for five minutes; source date remains visible. No real settlement, authentication, production-grade controls or multi-user isolation. Gross notional limit is cumulative simulated traded notional, not portfolio net exposure.
 
+## Architecture
+- app.html: page structure
+- static/style.css: separate CSS
+- static/app.js: UI and REST requests; no duplicate market calculation
+- market_data.py: external provider, cache, input checks, volatility estimate
+- app.py: quote/execute routes, risk calculation, persistence
+- test_app.py: transaction tests (explicit demo mode)
+- test_market_data.py: mocked external feed tests and asset checks
+- fx_lab_v3.sqlite3: generated locally, excluded from git
+
+Configuration via environment variables: FX_LIMIT_CENTS (default 100000000 cents), FX_SPREAD_BPS (default 5), FX_DB_PATH (default fx_lab_v3.sqlite3). Do not commit generated databases. Existing v2 database remains separate unless an explicit DB path is reused.
+
+## Test
 ```bash
-python -m unittest -v test_app
+python -m unittest discover -v
 ```
-
-GitHub Actions automatically runs tests when code
-is pushed or a pull request is created.
-
-## Development Approach
-
-This personal portfolio project was developed using
-AI-assisted coding, combining financial risk management
-knowledge with software development workflows.
-
-The development process included requirements definition,
-prototype iteration, manual validation, version control
-and automated testing.
-
-## Limitations
-
-This is an educational simulation using illustrative
-exchange rates and fixed volatility assumptions.
-It does not use live market data, execute real trades,
-fit GARCH models or represent a production banking system.
+Tests do not rely on the public API. External connectivity must be verified separately in the intended runtime. AI-assisted educational project.
