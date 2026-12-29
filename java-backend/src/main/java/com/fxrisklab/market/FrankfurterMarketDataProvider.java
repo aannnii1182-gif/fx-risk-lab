@@ -30,6 +30,13 @@ public class FrankfurterMarketDataProvider implements MarketDataProvider {
     ) {}
 
     public MarketSnapshot snapshot(String pair) {
+        return cache.get(pair, () -> loadSnapshot(pair));
+    }
+
+    private final TimedCache<MarketSnapshot> cache =
+        new TimedCache<>(java.time.Duration.ofMinutes(5), System::nanoTime);
+
+    private MarketSnapshot loadSnapshot(String pair) {
         String[] currencies = pair.split("/");
         String base = currencies[0];
         String quote = currencies[1];

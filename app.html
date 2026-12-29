@@ -8,7 +8,7 @@
 <body>
 <header><div class="brand">FX<span> Risk</span> Lab</div><small>MARKET RISK & SIMULATED EXECUTION</small></header>
 <main>
-<h1>FX dealing dashboard · V3</h1><p>Request a quote, assess currency exposure and record a simulated trade.</p>
+<h1 id="dashboardTitle">FX dealing dashboard</h1><p>Request a quote, assess currency exposure and record a simulated trade.</p>
 <div class="notice">Educational simulation • Latest available daily reference rates, not streaming prices. Bid/ask and execution are simulated. No real orders or money.</div>
 <section class="cards">
 <div class="card"><label>Indicative market mid</label><strong id="mid">—</strong><small id="pairText">CNY per unit of base currency</small></div>
@@ -20,7 +20,7 @@
 <h2>Trade ticket</h2>
 <form id="ticket">
 <div class="fields">
-<label>Market data mode<select id="mode"><option value="reference">External reference data</option><option value="demo">Synthetic demo (offline)</option></select></label>
+<label>Market data mode<select id="mode"><option value="reference">Reference data</option><option value="demo">Offline demo</option></select></label>
 <label>Currency pair<select id="pair"><option>USD/CNY</option><option>EUR/CNY</option><option>BRL/CNY</option></select></label>
 <label>Side<select id="side"><option value="BUY">Buy base currency</option><option value="SELL">Sell base currency</option></select></label>
 <label>Base currency amount<input id="amount" type="number" min="1" max="10000000" step="1" value="10000" required></label>
@@ -47,7 +47,7 @@
 <div class="table-scroll"><table><thead><tr><th>Trade ID</th><th>Pair</th><th>Side</th><th>Amount</th><th>Rate</th><th>CNY notional</th><th>Data source</th><th>Time</th><th>Status</th></tr></thead><tbody id="trades"></tbody></table></div>
 <p class="empty" id="empty">No executed trades yet.</p>
 </section>
-<footer><p class="muted">Independent educational portfolio project • Reference rates are informational; spreads, quotes and trades are simulated. Trades are stored in a local SQLite database. No affiliation with any bank.</p></footer>
+<footer><p class="muted">Independent educational portfolio project • Reference rates are informational; spreads, quotes and trades are simulated. Trades are stored in a local database. No affiliation with any bank.</p></footer>
 </main>
 <script src="/static/app.js" defer></script>
 </body>

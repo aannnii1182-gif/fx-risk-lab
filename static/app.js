@@ -35,6 +35,8 @@ function renderQuote(q) {
 }
 async function load() {
   const state=await api("/api/state"); gross=state.gross_notional; limit=state.limit;
+  $("dashboardTitle").textContent = "FX dealing dashboard · " +
+    (state.backend || "V3 Python");
   $("util").textContent=fmt(gross);
   $("limitLabel").textContent="Gross limit: "+fmt(limit);
   $("remaining").textContent=fmt(Math.max(0,limit-gross));
@@ -75,10 +77,10 @@ $("execute").addEventListener("click",async()=>{
   try{
     const trade=await api("/api/execute",{quote_id:id});
     clearQuote();await load();
-    show(trade.id+" executed in simulation and saved to SQLite.");
+    show(trade.id+" executed in simulation and saved to the database.");
   }catch(e){clearQuote();show(e.message,true);try{await load()}catch(_){}}
   finally{busy=false;$("quoteBtn").disabled=false;}
 });
 $("reset").addEventListener("click",()=>load().then(()=>{invalidate();show("Trade records refreshed.");}).catch(e=>show(e.message,true)));
 setInterval(()=>{if(quote&&!busy&&Date.now()/1000>=quote.expires_at){invalidate();show("Quote expired. Request a new quote.",true);}},500);
-load().catch(()=>show("Backend not connected. Run python -m uvicorn app:app and open the forwarded port.",true));
+load().catch(()=>show("Backend not connected. Start the application server and open its forwarded port.",true));
